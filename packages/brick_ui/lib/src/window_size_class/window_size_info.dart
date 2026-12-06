@@ -1,6 +1,6 @@
 import 'package:brick_ui/src/window_size_class/window_height_class.dart';
 import 'package:brick_ui/src/window_size_class/window_width_class.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:material_ui/material_ui.dart';
 
 class WindowSizeInfo {
   final WindowWidthClass widthClass;

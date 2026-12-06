@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 /// 根据 [ViewModel] 状态显示加载、成功、空数据或错误内容的页面基类。
 abstract class StatePage extends StatefulWidget {

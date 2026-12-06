@@ -97,10 +97,7 @@ class _BrickAccessorGenerator extends Generator {
 
         final annotation = item.annotation; // 直接拿 Annotated 自带的 annotation
         // final annotation = _accessorChecker.firstAnnotationOf(item);
-        log.info("4message ---> ${annotation}");
-        if (null == annotation) {
-          continue;
-        }    log.info("3message ---> ");
+        log.info("4message ---> $annotation");    log.info("3message ---> ");
         final reader = ConstantReader(annotation.objectValue);
         //构造函数
         var constructor = reader.read("constructor");
@@ -109,7 +106,7 @@ class _BrickAccessorGenerator extends Generator {
             : reader.stringValue;
         final isSingleton = reader.read('singleton').boolValue;
 
-        log.info("1message ---> ${constructor}");
+        log.info("1message ---> $constructor");
 
         for (final constructor in element.constructors) {
           log.info("message ---> ${constructor.name}");

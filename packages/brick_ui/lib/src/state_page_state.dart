@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:brick_foundation/brick_foundation.dart';
 import 'package:brick_viewmodel/brick_viewmodel.dart';
 

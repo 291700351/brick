@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 在 Obx 构建过程中收集响应式对象依赖的内部协调器。
 class RxTracker {

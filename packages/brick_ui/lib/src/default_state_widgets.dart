@@ -1,7 +1,7 @@
 import 'package:brick_foundation/brick_foundation.dart'
     show AppException, BrickLocalizations, BrickMessage;
 import 'package:brick_viewmodel/brick_viewmodel.dart' show ViewModel;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 构建全局默认加载控件的函数类型。
 typedef BrickLoadingBuilder = Widget Function(

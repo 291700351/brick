@@ -1,5 +1,5 @@
 import 'package:brick_navigation/brick_navigation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -17,7 +17,7 @@ void main() {
           Scaffold(body: Text(state.pathParameters['id']!)),
     );
     BrickRouter.initialize(routes: [home, user]);
-    addTearDown(BrickRouter.dispose);
+    // addTearDown(BrickRouter.dispose);
 
     await tester.pumpWidget(
       MaterialApp.router(routerConfig: BrickRouter.router),

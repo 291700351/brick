@@ -1,6 +1,7 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
+import 'package:material_ui/material_ui.dart';
 
 /// Brick 内置文案的标识。
 enum BrickMessage {
@@ -116,7 +117,7 @@ class BrickLocalizations {
   static const supportedLocales = <Locale>[Locale('zh', 'CN'), Locale('en')];
 
   /// 可直接传给 `MaterialApp.localizationsDelegates` 的代理集合。
-  static const localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+  static final localizationsDelegates = <LocalizationsDelegate<dynamic>>[
     delegate,
     GlobalWidgetsLocalizations.delegate,
     GlobalMaterialLocalizations.delegate,

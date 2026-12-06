@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:brick_foundation/brick_foundation.dart';
 
 /// 为页面提供状态管理、生命周期钩子和安全的异步任务封装。
