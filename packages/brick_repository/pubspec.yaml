@@ -1,0 +1,19 @@
+name: brick_repository
+description: Storage contracts, generic Repository operations, and cache strategies.
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: ^3.13.7
+  flutter: ">=3.24.0"
+
+dependencies:
+  brick_foundation:
+    path: ../brick_foundation
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

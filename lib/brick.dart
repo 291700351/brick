@@ -1,29 +1,22 @@
-// 核心数据层
-export 'core/data/api_response.dart';
-export 'core/data/app_exception.dart';
-export 'core/data/err_code.dart';
-export 'core/data/exception_mapper.dart';
-export 'core/data/result.dart';
-export 'core/data/state.dart';
+/// Brick 全部功能的聚合入口。
+///
+/// 只使用部分功能时，可直接依赖并导入对应的子 package。
+library;
 
-//http
-export 'core/http/http_builder.dart';
-export 'core/http/http_helper.dart';
+export 'src/brick.dart';
 
-//repo
-export 'core/repository/cache_policy.dart';
-export 'core/repository/data_strategy.dart';
-export 'core/repository/fetch_strategy.dart';
-export 'core/repository/local_source.dart';
-export 'core/repository/repository.dart';
+export 'package:brick_di/brick_di.dart';
+export 'package:brick_foundation/brick_foundation.dart';
+export 'package:brick_http/brick_http.dart';
 
-// UI 多状态页面、布局组件
-export 'core/ui/simple_state_page.dart';
-export 'core/ui/state_page.dart';
-export 'core/ui/state_page_state.dart';
-export 'core/ui/stateless_layout.dart';
+export 'package:brick_navigation/brick_navigation.dart';
 
-// ViewModel、响应式 Rx
-export 'core/vm/view_model.dart';
-export 'core/vm/rx.dart';
-export 'core/vm/obx.dart';
+export 'package:brick_storage/brick_storage.dart';
+export 'package:brick_ui/brick_ui.dart';
+export 'package:brick_viewmodel/brick_viewmodel.dart';
+
+
+export 'package:brick_accessor/brick_accessor.dart';
+
+
+

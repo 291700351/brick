@@ -1,0 +1,7 @@
+builders:
+  brick_accessor:
+    import: "package:brick_accessor_generator/brick_di_generator.dart"
+    builder_factories: [ "accessorBuilder" ]
+    build_extensions: { ".dart": [ ".brick_get.dart" ] }
+    auto_apply: dependents
+    build_to: source

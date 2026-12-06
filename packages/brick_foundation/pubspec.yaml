@@ -1,0 +1,20 @@
+name: brick_foundation
+description: Shared result, exception, and state primitives for Brick packages.
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: ^3.13.7
+  flutter: ">=3.24.0"
+
+dependencies:
+  brick_localization:
+    path: ../brick_localization
+  dio: ^5.11.1
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

@@ -1,0 +1,25 @@
+name: brick_storage_drift
+description: Drift table and encrypted database adapters for brick_repository.
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: ^3.13.7
+  flutter: ">=3.24.0"
+
+dependencies:
+  brick_foundation:
+    path: ../brick_foundation
+  brick_repository:
+    path: ../brick_repository
+  brick_storage_security:
+    path: ../brick_storage_security
+  drift: ^2.35.4
+  flutter:
+    sdk: flutter
+  sqlite3: ^3.5.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

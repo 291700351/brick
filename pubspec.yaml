@@ -2,9 +2,9 @@ name: brick
 description: >
   Flutter Brick is a lightweight scaffold kit.
   Built-in multi-state page, ViewModel, Rx reactive, unified Result & exception mapper,
-  Retrofit network wrapper, Repository + local source data layer.
+  Retrofit network wrapper, Repository + Hive and Drift local data sources.
   Suitable for admin / dashboard backend projects.
-publish_to: https://github.com
+publish_to: none
 version: 0.0.1
 
 homepage: https://github.com/291700351
@@ -16,11 +16,31 @@ environment:
   flutter: ">=3.24.0"
 
 dependencies:
-  dio: ^5.11.1
+  brick_di:
+    path: packages/brick_di
+  brick_foundation:
+    path: packages/brick_foundation
+  brick_http:
+    path: packages/brick_http
+
+  brick_navigation:
+    path: packages/brick_navigation
+
+  brick_storage:
+    path: packages/brick_storage
+  brick_ui:
+    path: packages/brick_ui
+  brick_viewmodel:
+    path: packages/brick_viewmodel
+
+  brick_accessor:
+    path: packages/brick_accessor
+
   flutter:
     sdk: flutter
 
 dev_dependencies:
+  dio: ^5.11.1
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
