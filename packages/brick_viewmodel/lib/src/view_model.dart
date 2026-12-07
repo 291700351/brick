@@ -77,10 +77,46 @@ class ViewModel extends ChangeNotifier {
     }
   }
 
-  /// 页面首次绑定此 ViewModel 时调用的初始化钩子。
-  void onInitState() {
-    print("Vm init ==>$hashCode");
+  /// 执行返回 [Result] 的异步任务，并同步更新页面状态。
+  ///
+  /// 成功、空数据和失败分别映射为 [Success]、[Empty] 和 [Error]；
+  /// 任务抛出的异常仍会通过 [ExceptionMapper] 转换。
+  Future<Result<T>?> launchResult<T>(
+    Future<Result<T>> Function() task, {
+    bool showLoading = true,
+  }) async {
+    if (_disposed) return null;
+
+    final taskId = ++_latestTaskId;
+    if (showLoading) loading();
+
+    try {
+      final result = await task();
+      if (!_isCurrentTask(taskId)) return result;
+      if (result.isFailed) {
+        error(result.error);
+      } else if (result.isEmpty) {
+        empty(result.error);
+      } else {
+        success();
+      }
+      return result;
+    } catch (exception, stackTrace) {
+      final appException = ExceptionMapper.map(exception, stackTrace);
+      if (_isCurrentTask(taskId)) error(appException);
+      return Result.failRaw<T>(appException);
+    }
   }
+
+  /// 使尚未完成的异步任务失效，但不释放当前 ViewModel。
+  ///
+  /// 可用于筛选条件变化、重新拉取或返回上一页面前取消旧任务的状态更新。
+  void cancelPendingTasks() {
+    if (!_disposed) _latestTaskId++;
+  }
+
+  /// 页面首次绑定此 ViewModel 时调用的初始化钩子。
+  void onInitState() {}
 
   /// ViewModel 释放时调用的清理钩子。
   void onDispose() {}

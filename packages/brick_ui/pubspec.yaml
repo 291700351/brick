@@ -1,22 +1,20 @@
 name: brick_ui
 description: Multi-state Flutter layouts and default loading/empty/error widgets.
 version: 0.0.1
-publish_to: none
+resolution: workspace
 
 environment:
   sdk: ^3.13.7
   flutter: ">=3.24.0"
 
 dependencies:
-  brick_foundation:
-    path: ../brick_foundation
-  brick_viewmodel:
-    path: ../brick_viewmodel
+  brick_foundation: ^0.0.1
+  brick_viewmodel: ^0.0.1
   flutter:
     sdk: flutter
 
-  material_ui: any
-  cupertino_ui: any
+  material_ui: ^1.12.0
+  cupertino_ui: ^1.1.7
 dev_dependencies:
   flutter_test:
     sdk: flutter

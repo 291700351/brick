@@ -1,0 +1,11 @@
+.dart_tool/
+.idea/
+.github/
+build/
+coverage/
+**/.dart_tool/
+**/build/
+**/pubspec.lock
+packages/brick_accessor/
+packages/brick_accessor_generator/
+flutter_scaffold.iml

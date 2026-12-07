@@ -77,8 +77,49 @@ class Result<T> {
 
   /// 失败时执行 [callback]，并返回当前结果。
   Result<T> onFail(void Function(AppException err) callback) {
-    if (isFailed) callback(error!);
+    final failure = error;
+    if (isFailed && failure != null) callback(failure);
     return this;
+  }
+
+  /// 加载状态时执行 [callback]。
+  Result<T> onLoading(void Function() callback) {
+    if (isLoading) callback();
+    return this;
+  }
+
+  /// 成功时转换数据；失败或空数据保留原状态。
+  Result<R> map<R>(R? Function(T? data) callback) {
+    if (isFailed) return Result.failRaw<R>(error!);
+    if (isEmpty) return Result.empty<R>(data: callback(data), error: error);
+    if (isLoading) return Result.loading<R>();
+    return Result.successValue<R>(callback(data));
+  }
+
+  /// 按加载、成功、空数据、失败四种状态分派。
+  R fold<R>({
+    required R Function() onLoading,
+    required R Function(T? data) onSuccess,
+    required R Function(T? data, AppException? error) onEmpty,
+    required R Function(AppException error) onFailure,
+  }) {
+    if (isLoading) return onLoading();
+    if (isEmpty) return onEmpty(data, error);
+    if (isFailed) return onFailure(error!);
+    return onSuccess(data);
+  }
+
+  /// 成功且包含数据时返回数据，否则返回 [fallback]。
+  T getOrElse(T fallback) => isSuccess && data is T ? data as T : fallback;
+
+  /// 成功时返回数据；失败时抛出统一异常。
+  T getOrThrow() {
+    if (isFailed) {
+      throw error ?? StateError('Result failed without an AppException.');
+    }
+    if (isEmpty) throw StateError('Result is empty.');
+    if (!hasData) throw StateError('Result succeeded without data.');
+    return data as T;
   }
 
   /// 创建加载中状态的结果。

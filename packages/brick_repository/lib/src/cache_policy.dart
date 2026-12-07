@@ -1,3 +1,5 @@
+const _unset = Object();
+
 /// 统一描述缓存是否启用以及缓存有效期的策略。
 ///
 /// 通过显式声明缓存是否启用以及缓存 TTL，避免把 `Duration` 散落在业务代码中。
@@ -35,10 +37,10 @@ class CachePolicy {
   }
 
   /// 返回应用可选覆盖项后的新策略。
-  CachePolicy copyWith({bool? enabled, Duration? maxAge}) {
+  CachePolicy copyWith({bool? enabled, Object? maxAge = _unset}) {
     return CachePolicy(
       enabled: enabled ?? this.enabled,
-      maxAge: maxAge ?? this.maxAge,
+      maxAge: identical(maxAge, _unset) ? this.maxAge : maxAge as Duration?,
     );
   }
 

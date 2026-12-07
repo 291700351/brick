@@ -6,22 +6,21 @@ void main() {
   group('BrickLocalizations', () {
     test('provides English and Simplified Chinese text', () {
       expect(
-        BrickLocalizations.forLocale(const Locale('en')).text(BrickMessage.retry),
+        BrickLocalizations.forLocale(const Locale('en'))
+            .text(BrickMessage.retry),
         'Retry',
       );
       expect(
-        BrickLocalizations.forLocale(
-          const Locale('zh', 'CN'),
-        ).text(BrickMessage.retry),
+        BrickLocalizations.forLocale(const Locale('zh', 'CN'))
+            .text(BrickMessage.retry),
         '重试',
       );
     });
 
     test('falls back to Simplified Chinese for unsupported locales', () {
       expect(
-        BrickLocalizations.forLocale(
-          const Locale('fr'),
-        ).text(BrickMessage.retry),
+        BrickLocalizations.forLocale(const Locale('fr'))
+            .text(BrickMessage.retry),
         '重试',
       );
     });

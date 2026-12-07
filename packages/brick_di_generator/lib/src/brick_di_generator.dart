@@ -63,12 +63,14 @@ class BrickDiGenerator extends Generator {
     }
     final sortedAssets = assets.toList()
       ..sort((left, right) => left.path.compareTo(right.path));
+    final currentPackage = buildStep.inputId.package;
     for (final asset in sortedAssets) {
       if (asset.path.endsWith('.g.dart') ||
           asset.path.endsWith('.freezed.dart') ||
           asset.path.endsWith('.brick_di.dart')) {
         continue;
       }
+      if (asset.package != currentPackage) continue;
       if (!await buildStep.resolver.isLibrary(asset)) continue;
       final scannedLibrary = await buildStep.resolver.libraryFor(asset);
       for (final item in LibraryReader(

@@ -38,22 +38,21 @@ void main() {
     });
   });
 
-  test('localized API fallback changes with locale but preserves server text', () {
-    final fallback = const ApiResponse<String>(
-      500,
-      null,
-      null,
-    ).toException();
-    expect(
-      fallback.messageFor(const Locale('en')),
-      'Invalid server response. Please refresh and try again.',
-    );
+  test(
+    'localized API fallback changes with locale but preserves server text',
+    () {
+      final fallback = const ApiResponse<String>(500, null, null).toException();
+      expect(
+        fallback.messageFor(const Locale('en')),
+        'Invalid server response. Please refresh and try again.',
+      );
 
-    final serverMessage = const ApiResponse<String>(
-      400,
-      'server message',
-      null,
-    ).toException();
-    expect(serverMessage.messageFor(const Locale('en')), 'server message');
-  });
+      final serverMessage = const ApiResponse<String>(
+        400,
+        'server message',
+        null,
+      ).toException();
+      expect(serverMessage.messageFor(const Locale('en')), 'server message');
+    },
+  );
 }

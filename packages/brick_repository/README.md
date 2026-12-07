@@ -24,6 +24,20 @@ KV 数据源需要实现泛型方法 `get<T>`、`save<T>` 以及 `delete`、`get
 
 ## Repository 与缓存策略
 
+业务仓库建议通过 `RepositoryStorage` 接收存储依赖，不直接持有 Hive、Drift 或具体数据源实例：
+
+```dart
+class UserRepository extends Repository {
+  UserRepository(RepositoryStorage storage) : super(storage: storage);
+}
+
+final repository = UserRepository(
+  const RepositoryStorage(
+    // 由存储聚合包创建并注入具体 KV/Table 数据源。
+  ),
+);
+```
+
 `Repository` 提供 KV 和表操作的统一入口，也可以通过 `fetch` 组合远端、本地和缓存操作。内置 `DataStrategy` 包含：
 
 - `remoteOnly`：只访问远端。

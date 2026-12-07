@@ -9,9 +9,13 @@ class HttpHelper {
 
   /// 使用 [builder] 初始化全局默认 HTTP 客户端，通常在应用启动时调用。
   static void init(HttpBuilder builder) {
+    _defaultDio?.close(force: true);
     _defaultBuilder = builder;
     _defaultDio = builder.build();
   }
+
+  /// 当前是否已初始化默认 HTTP 客户端。
+  static bool get isInitialized => _defaultDio != null;
 
   HttpHelper._();
 
@@ -48,7 +52,7 @@ class HttpHelper {
   /// 关闭并清除默认 Dio 和构建器，适用于切换环境等场景。
   static void dispose() {
     if (_defaultDio != null) {
-      _defaultDio!.close();
+      _defaultDio!.close(force: true);
     }
     _defaultDio = null;
     _defaultBuilder = null;

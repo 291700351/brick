@@ -56,7 +56,7 @@ void main() {
 
     test('closing a source does not close a borrowed box', () async {
       const boxName = 'borrowed-settings';
-      final source = await HiveKVLocalSource.open(boxName:boxName);
+      final source = await HiveKVLocalSource.open(boxName: boxName);
 
       await source.close();
       expect(Hive.isBoxOpen(boxName), isTrue);

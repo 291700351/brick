@@ -1,19 +1,16 @@
 name: brick_storage_hive
 description: Hive KV storage adapter for brick_repository.
 version: 0.0.1
-publish_to: none
+resolution: workspace
 
 environment:
   sdk: ^3.13.7
   flutter: ">=3.24.0"
 
 dependencies:
-  brick_foundation:
-    path: ../brick_foundation
-  brick_repository:
-    path: ../brick_repository
-  brick_storage_security:
-    path: ../brick_storage_security
+  brick_foundation: ^0.0.1
+  brick_repository: ^0.0.1
+  brick_storage_security: ^0.0.1
   flutter:
     sdk: flutter
   hive: ^2.2.3

@@ -10,6 +10,21 @@ class ViewModelStore {
   /// 当前 store 中 ViewModel 的数量。
   int get length => _viewModels.length;
 
+  /// store 是否已没有 ViewModel。
+  bool get isEmpty => _viewModels.isEmpty;
+
+  /// store 是否包含任意 ViewModel。
+  bool get isNotEmpty => _viewModels.isNotEmpty;
+
+  /// 判断 [key] 是否已注册。
+  bool containsKey(Object key) => _viewModels.containsKey(key);
+
+  /// 获取 [key] 对应的 ViewModel，不存在或类型不匹配时返回 `null`。
+  T? get<T extends ViewModel>(Object key) {
+    final viewModel = _viewModels[key];
+    return viewModel is T ? viewModel : null;
+  }
+
   /// 返回 [key] 对应的 ViewModel；不存在时通过 [create] 创建并初始化。
   ///
   /// 如果该键已被其他 ViewModel 类型占用，会抛出 [StateError]。

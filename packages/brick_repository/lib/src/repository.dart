@@ -14,23 +14,41 @@ class Repository {
   ///
   /// [kvSource] 与 [tableSource] 是适配器实现的抽象契约，不应在业务操作中重复传递。
   Repository({
+    RepositoryStorage? storage,
     Future<KVLocalSource?>? kvSource,
     Future<TableLocalSource<dynamic, dynamic>?>? tableSource,
   }) {
-    _kvSource = kvSource;
-    _tableSource = tableSource;
+    if (storage != null && (kvSource != null || tableSource != null)) {
+      throw ArgumentError(
+        'Use Repository(storage: ...) or the legacy source parameters, '
+        'not both.',
+      );
+    }
+    _storage =
+        storage ??
+        RepositoryStorage(kvSource: kvSource, tableSource: tableSource);
   }
+
+  /// 可选的统一存储配置。
+  ///
+  /// 业务仓库应优先通过此对象接收存储依赖，避免直接耦合 KV/Table 实现。
+  late final RepositoryStorage _storage;
 
   ///释放资源
   Future<void> close() async {
-    var kvSource = await _kvSource;
-    kvSource?.close();
-    var tableLocalSource = await _tableSource;
-    tableLocalSource?.close();
+    final kvSourceFuture = _storage.kvSource;
+    final tableSourceFuture = _storage.tableSource;
+    final sources = await Future.wait<LocalSource?>([
+      if (kvSourceFuture != null)
+        kvSourceFuture.then<LocalSource?>((source) => source),
+      if (tableSourceFuture != null)
+        tableSourceFuture.then<LocalSource?>((source) => source),
+    ]);
+    await Future.wait([
+      for (final source in sources)
+        if (source != null) source.close(),
+    ]);
   }
-
-  late final Future<KVLocalSource?>? _kvSource;
-  late final Future<TableLocalSource<dynamic, dynamic>?>? _tableSource;
 
   String _timestampKey(String key) => '$key::ts';
 
@@ -58,11 +76,22 @@ class Repository {
   }
 
   /// 仅访问远端数据源。
-  Future<Result<R>> remoteOnly<R>(Future<Result<R>> Function() remote) =>
-      remote();
+  Future<Result<R>> remoteOnly<R>(Future<Result<R>> Function() remote) async {
+    try {
+      return await remote();
+    } catch (error, stackTrace) {
+      return Result.failRaw(ExceptionMapper.map(error, stackTrace));
+    }
+  }
 
   /// 仅访问本地数据源。
-  Future<Result<R>> localOnly<R>(Future<Result<R>> Function() local) => local();
+  Future<Result<R>> localOnly<R>(Future<Result<R>> Function() local) async {
+    try {
+      return await local();
+    } catch (error, stackTrace) {
+      return Result.failRaw(ExceptionMapper.map(error, stackTrace));
+    }
+  }
 
   /// 优先访问远端源，失败时尝试从本地提供器读取。
   Future<Result<R>> remoteFirst<R>(
@@ -102,13 +131,22 @@ class Repository {
     }
   }
 
+  /// 将普通异步值转换为统一成功结果，并映射任务异常。
+  Future<Result<R>> wrapValue<R>(Future<R> future) async {
+    try {
+      return Result.successValue(await future);
+    } catch (error, stackTrace) {
+      return Result.failRaw(ExceptionMapper.map(error, stackTrace));
+    }
+  }
+
   /// 保存 KV 数据，并按需写入绝对过期时间。
   Future<Result<bool>> kvSave<V>(
     String key,
     V value, {
     CachePolicy policy = const CachePolicy(),
   }) async {
-    final source = await _kvSource;
+    final source = await _storage.kvSource;
     if (source == null) return _missingSource<bool>('KV');
     if (!policy.enabled) return Result.successValue(false);
 
@@ -143,7 +181,7 @@ class Repository {
     String key, {
     CachePolicy policy = const CachePolicy(),
   }) async {
-    final source = await _kvSource;
+    final source = await _storage.kvSource;
     if (source == null) return _missingSource<V?>('KV');
     if (!policy.enabled) {
       return Result.failRaw(
@@ -184,7 +222,7 @@ class Repository {
 
   /// 检查 KV 键是否存在。
   Future<Result<bool>> kvContains(String key) async {
-    final source = await _kvSource;
+    final source = await _storage.kvSource;
     return source == null
         ? Future.value(_missingSource<bool>('KV'))
         : source.containsKey(key);
@@ -192,16 +230,24 @@ class Repository {
 
   /// 批量读取 KV 数据。
   Future<Result<Map<String, V?>>> kvGetAll<V>(Iterable<String> keys) async {
-    final source = await _kvSource;
+    final source = await _storage.kvSource;
     if (source == null) return _missingSource<Map<String, V?>>('KV');
     final result = await source.getAll<V>(keys);
     if (!result.isSuccess) return _copyFailure<Map<String, V?>>(result);
-    return Result.successValue(Map.unmodifiable(result.data!));
+    final data = result.data;
+    if (data == null) {
+      return _copyFailure<Map<String, V?>>(
+        Result.failRaw(
+          AppException.localized(-205, BrickMessage.storageOperationFailed),
+        ),
+      );
+    }
+    return Result.successValue(Map.unmodifiable(data));
   }
 
   /// 批量保存 KV 数据，不设置 TTL。
   Future<Result<bool>> kvSaveAll<V>(Map<String, V> values) async {
-    final source = await _kvSource;
+    final source = await _storage.kvSource;
     return source == null
         ? Future.value(_missingSource<bool>('KV'))
         : source.saveAll<V>(values);
@@ -209,15 +255,28 @@ class Repository {
 
   /// 删除 KV 数据及其缓存过期元数据。
   Future<Result<bool>> kvDelete(String key) async {
-    final source = await _kvSource;
+    final source = await _storage.kvSource;
     return source == null
         ? Future.value(_missingSource<bool>('KV'))
         : source.deleteWithTs(key);
   }
 
+  /// 删除多个 KV 键及其配套过期元数据。
+  Future<Result<bool>> kvDeleteAll(Iterable<String> keys) async {
+    final source = await _storage.kvSource;
+    if (source == null) return _missingSource<bool>('KV');
+
+    for (final key in keys) {
+      final result = await source.deleteWithTs(key);
+      if (!result.isSuccess) return _copyFailure<bool>(result);
+      if (result.data != true) return Result.successValue(false);
+    }
+    return Result.successValue(true);
+  }
+
   /// 清除此 KV 数据源的全部数据。
   Future<Result<bool>> kvClear() async {
-    final source = await _kvSource;
+    final source = await _storage.kvSource;
     return source == null
         ? Future.value(_missingSource<bool>('KV'))
         : source.clear();
@@ -225,15 +284,18 @@ class Repository {
 
   /// 插入或更新单条表实体。
   Future<Result<bool>> tableInsert<E>(E entity) async {
-    final source = await _tableSource;
+    final source = await _storage.tableSource;
     return source == null
         ? Future.value(_missingSource<bool>('Table'))
         : source.insert(entity);
   }
 
+  /// 插入或更新表实体的语义化别名。
+  Future<Result<bool>> tableUpsert<E>(E entity) => tableInsert<E>(entity);
+
   /// 批量插入或更新表实体。
   Future<Result<bool>> tableInsertAll<E>(Iterable<E> entities) async {
-    final source = await _tableSource;
+    final source = await _storage.tableSource;
     return source == null
         ? Future.value(_missingSource<bool>('Table'))
         : source.insertAll(entities);
@@ -241,7 +303,7 @@ class Repository {
 
   /// 根据主键删除表记录。
   Future<Result<bool>> tableDeleteById<Key>(Key id) async {
-    final source = await _tableSource;
+    final source = await _storage.tableSource;
     return source == null
         ? Future.value(_missingSource<bool>('Table'))
         : source.deleteById(id);
@@ -249,7 +311,7 @@ class Repository {
 
   /// 更新已有表实体。
   Future<Result<bool>> tableUpdate<E>(E entity) async {
-    final source = await _tableSource;
+    final source = await _storage.tableSource;
     return source == null
         ? Future.value(_missingSource<bool>('Table'))
         : source.update(entity);
@@ -257,7 +319,7 @@ class Repository {
 
   /// 根据主键查询表记录。
   Future<Result<E?>> tableFindById<E, Key>(Key id) async {
-    final source = await _tableSource;
+    final source = await _storage.tableSource;
     if (source == null) return _missingSource<E?>('Table');
     final result = await source.findById(id);
     if (!result.isSuccess) return _copyFailure<E?>(result);
@@ -270,7 +332,7 @@ class Repository {
 
   /// 判断主键对应的表记录是否存在。
   Future<Result<bool>> tableExistsById<Key>(Key id) async {
-    final source = await _tableSource;
+    final source = await _storage.tableSource;
     return source == null
         ? Future.value(_missingSource<bool>('Table'))
         : source.existsById(id);
@@ -278,12 +340,18 @@ class Repository {
 
   /// 查询全部表记录。
   Future<Result<List<E>>> tableFindAll<E>() async {
-    final source = await _tableSource;
+    final source = await _storage.tableSource;
     if (source == null) return _missingSource<List<E>>('Table');
     final result = await source.findAll();
     if (!result.isSuccess) return _copyFailure<List<E>>(result);
+    final data = result.data;
+    if (data == null) {
+      return Result.failRaw(
+        AppException.localized(-205, BrickMessage.storageOperationFailed),
+      );
+    }
     final entities = <E>[];
-    for (final entity in result.data!) {
+    for (final entity in data) {
       if (entity is! E) return _typeMismatch<List<E>>('Table', entity);
       entities.add(entity);
     }
@@ -295,12 +363,23 @@ class Repository {
     required int page,
     required int pageSize,
   }) async {
-    final source = await _tableSource;
+    if (page < 1 || pageSize < 1) {
+      return Result.failRaw(
+        AppException.localized(-2003, BrickMessage.invalidPage),
+      );
+    }
+    final source = await _storage.tableSource;
     if (source == null) return _missingSource<List<E>>('Table');
     final result = await source.findPage(page: page, pageSize: pageSize);
     if (!result.isSuccess) return _copyFailure<List<E>>(result);
+    final data = result.data;
+    if (data == null) {
+      return Result.failRaw(
+        AppException.localized(-205, BrickMessage.storageOperationFailed),
+      );
+    }
     final entities = <E>[];
-    for (final entity in result.data!) {
+    for (final entity in data) {
       if (entity is! E) return _typeMismatch<List<E>>('Table', entity);
       entities.add(entity);
     }
@@ -309,7 +388,7 @@ class Repository {
 
   /// 根据多个主键批量删除表记录。
   Future<Result<bool>> tableDeleteAllByIds<Key>(Iterable<Key> ids) async {
-    final source = await _tableSource;
+    final source = await _storage.tableSource;
     return source == null
         ? Future.value(_missingSource<bool>('Table'))
         : source.deleteAllByIds(ids);
@@ -317,7 +396,7 @@ class Repository {
 
   /// 查询表记录总数。
   Future<Result<int>> tableCount() async {
-    final source = await _tableSource;
+    final source = await _storage.tableSource;
     return source == null
         ? Future.value(_missingSource<int>('Table'))
         : source.count();
@@ -325,7 +404,7 @@ class Repository {
 
   /// 清除此表数据源中的全部记录。
   Future<Result<bool>> tableClear() async {
-    final source = await _tableSource;
+    final source = await _storage.tableSource;
     return source == null
         ? Future.value(_missingSource<bool>('Table'))
         : source.clear();

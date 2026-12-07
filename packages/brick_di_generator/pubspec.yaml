@@ -1,7 +1,7 @@
 name: brick_di_generator
 description: Code generator for the Brick dependency injection container.
 version: 0.0.1
-publish_to: none
+resolution: workspace
 
 environment:
   sdk: ^3.13.7
@@ -9,8 +9,7 @@ environment:
 
 dependencies:
   analyzer: ^14.0.0
-  brick_di:
-    path: ../brick_di
+  brick_di: ^0.0.1
   build: ^5.0.0
   glob: ^2.1.3
   source_gen: ^4.3.0

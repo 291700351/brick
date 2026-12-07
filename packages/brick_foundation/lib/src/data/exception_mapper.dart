@@ -35,7 +35,11 @@ class ExceptionMapper {
         cause: e,
       );
     } else if (e is TlsException) {
-      ex = AppException.localized(ErrCode.tlsError, BrickMessage.tlsError, cause: e);
+      ex = AppException.localized(
+        ErrCode.tlsError,
+        BrickMessage.tlsError,
+        cause: e,
+      );
     } else if (e is HandshakeException) {
       ex = AppException.localized(
         ErrCode.handshakeError,
@@ -51,7 +55,11 @@ class ExceptionMapper {
     }
     // ========== 数据解析、序列化 ==========
     else if (e is FormatException) {
-      ex = AppException.localized(ErrCode.format, BrickMessage.formatError, cause: e);
+      ex = AppException.localized(
+        ErrCode.format,
+        BrickMessage.formatError,
+        cause: e,
+      );
     } else if (e is JsonUnsupportedObjectError) {
       ex = AppException.localized(
         ErrCode.jsonSerialize,
@@ -61,18 +69,34 @@ class ExceptionMapper {
     }
     // ========== 文件IO 异常 ==========
     else if (e is FileSystemException) {
-      ex = AppException.localized(ErrCode.fileIo, BrickMessage.fileIo, cause: e);
+      ex = AppException.localized(
+        ErrCode.fileIo,
+        BrickMessage.fileIo,
+        cause: e,
+      );
     }
     // ========== Hive本地存储 ==========
     // ========== Dart 内置核心异常（运行时） ==========
     else if (e is ArgumentError) {
       if (e.message.toString().contains("AES")) {
-        ex = AppException.localized(ErrCode.aes, BrickMessage.aesParameters, cause: e);
+        ex = AppException.localized(
+          ErrCode.aes,
+          BrickMessage.aesParameters,
+          cause: e,
+        );
       } else {
-        ex = AppException.localized(ErrCode.arg, BrickMessage.invalidArgument, cause: e);
+        ex = AppException.localized(
+          ErrCode.arg,
+          BrickMessage.invalidArgument,
+          cause: e,
+        );
       }
     } else if (e is StateError) {
-      ex = AppException.localized(ErrCode.state, BrickMessage.invalidState, cause: e);
+      ex = AppException.localized(
+        ErrCode.state,
+        BrickMessage.invalidState,
+        cause: e,
+      );
     } else if (e is AssertionError) {
       ex = AppException.localized(
         ErrCode.assertError,
@@ -80,9 +104,17 @@ class ExceptionMapper {
         cause: e,
       );
     } else if (e is TypeError) {
-      ex = AppException.localized(ErrCode.type, BrickMessage.typeMismatch, cause: e);
+      ex = AppException.localized(
+        ErrCode.type,
+        BrickMessage.typeMismatch,
+        cause: e,
+      );
     } else if (e is NoSuchMethodError) {
-      ex = AppException.localized(ErrCode.noMethod, BrickMessage.missingMethod, cause: e);
+      ex = AppException.localized(
+        ErrCode.noMethod,
+        BrickMessage.missingMethod,
+        cause: e,
+      );
     } else if (e is ConcurrentModificationError) {
       ex = AppException.localized(
         ErrCode.modify,
@@ -90,7 +122,11 @@ class ExceptionMapper {
         cause: e,
       );
     } else if (e is OutOfMemoryError) {
-      ex = AppException.localized(ErrCode.oom, BrickMessage.outOfMemory, cause: e);
+      ex = AppException.localized(
+        ErrCode.oom,
+        BrickMessage.outOfMemory,
+        cause: e,
+      );
     } else if (e is StackOverflowError) {
       ex = AppException.localized(
         ErrCode.stackOverflow,
@@ -122,7 +158,11 @@ class ExceptionMapper {
     }
     // ========== Isolate 隔离线程 ==========
     else if (e is IsolateSpawnException) {
-      ex = AppException.localized(ErrCode.isolate, BrickMessage.isolateError, cause: e);
+      ex = AppException.localized(
+        ErrCode.isolate,
+        BrickMessage.isolateError,
+        cause: e,
+      );
     }
     // ========== 兜底未知异常 ==========
     else {
@@ -180,7 +220,11 @@ class ExceptionMapper {
           );
         }
         if (status != null && status >= 500) {
-          return AppException.localized(status, BrickMessage.serverError, cause: e);
+          return AppException.localized(
+            status,
+            BrickMessage.serverError,
+            cause: e,
+          );
         }
         return AppException.localized(
           status,
@@ -189,9 +233,17 @@ class ExceptionMapper {
           argument: status,
         );
       case DioExceptionType.cancel:
-        return AppException.localized(ErrCode.cancel, BrickMessage.requestCancelled, cause: e);
+        return AppException.localized(
+          ErrCode.cancel,
+          BrickMessage.requestCancelled,
+          cause: e,
+        );
       default:
-        return AppException.localized(ErrCode.netHttp, BrickMessage.networkError, cause: e);
+        return AppException.localized(
+          ErrCode.netHttp,
+          BrickMessage.networkError,
+          cause: e,
+        );
     }
   }
 }

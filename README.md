@@ -24,7 +24,7 @@ dependencies:
     path: ../brick
 ```
 
-应用也可只引用单独的功能 package。所有 package 当前通过 monorepo 内的相对路径互相依赖，设置为 `publish_to: none`，适合直接使用本仓库。发布到 pub.dev 前，需先将内部路径依赖替换为已发布版本约束。
+应用也可只引用单独的功能 package。仓库使用 Dart workspace 统一解析依赖；发布子 package 时使用同一版本范围的 hosted 依赖约束。
 
 在应用入口初始化全局 HTTP 客户端和默认状态组件：
 

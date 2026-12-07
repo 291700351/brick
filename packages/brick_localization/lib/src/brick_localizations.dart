@@ -1,104 +1,152 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_localizations/flutter_localizations.dart' hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
 import 'package:material_ui/material_ui.dart';
 
 /// Brick 内置文案的标识。
 enum BrickMessage {
   /// 加载状态的默认提示。
   loading,
+
   /// 空数据状态的默认提示。
   empty,
+
   /// 默认加载失败提示。
   loadFailed,
+
   /// 重试按钮文本。
   retry,
+
   /// 未提供服务器消息时的默认错误。
   serverDataError,
+
   /// 默认客户端异常文本。
   clientError,
+
   /// 存储读取类型不匹配。
   sourceTypeMismatch,
+
   /// 无法连接服务器。
   networkConnection,
+
   /// TLS 证书校验失败。
   tlsError,
+
   /// SSL 握手失败。
   handshakeError,
+
   /// 请求超时。
   requestTimeout,
+
   /// 请求超时且需要检查网络。
   requestTimeoutNetwork,
+
   /// 数据格式解析失败。
   formatError,
+
   /// JSON 序列化失败。
   jsonSerialization,
+
   /// 文件读写失败。
   fileIo,
+
   /// AES 参数错误。
   aesParameters,
+
   /// 参数无效。
   invalidArgument,
+
   /// 操作状态无效。
   invalidState,
+
   /// 程序断言失败。
   assertionFailed,
+
   /// 类型转换失败。
   typeMismatch,
+
   /// 调用了不存在的方法。
   missingMethod,
+
   /// 遍历时集合被修改。
   collectionModified,
+
   /// 内存不足。
   outOfMemory,
+
   /// 调用栈溢出。
   stackOverflow,
+
   /// 平台调用失败。
   platformError,
+
   /// 原生插件未注册。
   missingPlugin,
+
   /// Flutter 框架错误。
   flutterError,
+
   /// Isolate 创建失败。
   isolateError,
+
   /// 调试模式下的未知错误。
   unknownError,
+
   /// 通用操作失败。
   operationFailed,
+
   /// 登录状态过期。
   loginExpired,
+
   /// 无访问权限。
   permissionDenied,
+
   /// 请求接口不存在。
   endpointNotFound,
+
   /// 服务器内部错误。
   serverError,
+
   /// HTTP 请求失败并带状态码。
   requestError,
+
   /// 请求已取消。
   requestCancelled,
+
   /// 通用网络请求失败。
   networkError,
+
   /// 未提供远端请求函数。
   missingRemote,
+
   /// 未提供本地数据函数。
   missingLocal,
+
   /// 本地缓存不可用且未提供远端请求。
   localCacheUnavailable,
+
   /// 远端请求失败且本地缓存不可用。
   missingRemoteAndLocal,
+
   /// 缓存策略已禁用。
   cacheDisabled,
+
   /// 缓存时间元数据读取失败。
   cacheTimestampReadFailed,
+
   /// 缺少缓存时间元数据。
   cacheTimestampMissing,
+
   /// 缓存已过期。
   cacheExpired,
+
   /// 指定类型的数据源未配置。
   sourceNotConfigured,
+
   /// 本地存储操作失败。
   storageOperationFailed,
+
   /// 分页参数无效。
   invalidPage,
 }

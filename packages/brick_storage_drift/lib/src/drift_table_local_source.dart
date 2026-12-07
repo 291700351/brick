@@ -72,6 +72,23 @@ class DriftTableLocalSource<T, ID, Table extends drift.Table, Row>
     }
   }
 
+  /// 在事务中批量删除指定主键。
+  @override
+  Future<Result<bool>> deleteAllByIds(Iterable<ID> ids) async {
+    try {
+      final idList = ids.toList(growable: false);
+      if (idList.isEmpty) return Result.successValue(true);
+      await database.transaction(() async {
+        for (final id in idList) {
+          await table.deleteWhere((row) => whereId(row, id));
+        }
+      });
+      return Result.successValue(true);
+    } catch (error, stackTrace) {
+      return Result.failRaw(ExceptionMapper.map(error, stackTrace));
+    }
+  }
+
   /// 根据主键删除记录；返回是否删除了记录。
   @override
   Future<Result<bool>> deleteById(ID id) async {

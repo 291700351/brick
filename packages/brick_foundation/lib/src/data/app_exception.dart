@@ -41,9 +41,8 @@ class AppException implements Exception {
   }) {
     return AppException(
       code,
-      BrickLocalizations.forLocale(
-        const Locale('zh', 'CN'),
-      ).text(message, argument: argument, argument2: argument2),
+      BrickLocalizations.forLocale(const Locale('zh', 'CN'))
+          .text(message, argument: argument, argument2: argument2),
       cause: cause,
       localizationKey: message,
       messageArgument: argument,
@@ -58,11 +57,8 @@ class AppException implements Exception {
     final key = localizationKey;
     if (key == null) return msg;
     final argument = messageArgument;
-    return BrickLocalizations.forLocale(locale).text(
-      key,
-      argument: argument,
-      argument2: messageArgument2,
-    );
+    return BrickLocalizations.forLocale(locale)
+        .text(key, argument: argument, argument2: messageArgument2);
   }
 
   /// 返回包含提示及原始原因的可读字符串。

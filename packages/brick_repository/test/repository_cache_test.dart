@@ -14,4 +14,44 @@ void main() {
       expect(policy.shouldUseCache(DateTime.now()), isFalse);
     });
   });
+
+  test('remote-only maps thrown request exceptions', () async {
+    final result = await const RemoteOnlyFetchStrategy<String>().execute(
+      remote: () async => throw StateError('offline'),
+    );
+
+    expect(result.isFailed, isTrue);
+  });
+
+  test(
+    'remote-first falls back to local after thrown remote exception',
+    () async {
+      final result = await const RemoteFirstFetchStrategy<String>().execute(
+        remote: () async => throw StateError('offline'),
+        local: () async => Result.successValue('cached'),
+      );
+
+      expect(result.isSuccess, isTrue);
+      expect(result.data, 'cached');
+    },
+  );
+
+  test('repository remote-only maps thrown request exceptions', () async {
+    final repository = Repository();
+    final result = await repository.remoteOnly<String>(
+      () async => throw StateError('offline'),
+    );
+
+    expect(result.isFailed, isTrue);
+  });
+
+  test('table page rejects invalid parameters', () async {
+    final repository = Repository();
+    final result = await repository.tableFindPage<String>(
+      page: 0,
+      pageSize: 20,
+    );
+
+    expect(result.isFailed, isTrue);
+  });
 }

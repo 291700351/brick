@@ -4,7 +4,6 @@ description: >
   Built-in multi-state page, ViewModel, Rx reactive, unified Result & exception mapper,
   Retrofit network wrapper, Repository + Hive and Drift local data sources.
   Suitable for admin / dashboard backend projects.
-publish_to: none
 version: 0.0.1
 
 homepage: https://github.com/291700351
@@ -16,25 +15,14 @@ environment:
   flutter: ">=3.24.0"
 
 dependencies:
-  brick_di:
-    path: packages/brick_di
-  brick_foundation:
-    path: packages/brick_foundation
-  brick_http:
-    path: packages/brick_http
-
-  brick_navigation:
-    path: packages/brick_navigation
-
-  brick_storage:
-    path: packages/brick_storage
-  brick_ui:
-    path: packages/brick_ui
-  brick_viewmodel:
-    path: packages/brick_viewmodel
-
-  brick_accessor:
-    path: packages/brick_accessor
+  brick_di: ^0.0.1
+  brick_foundation: ^0.0.1
+  brick_http: ^0.0.1
+  brick_navigation: ^0.0.1
+  brick_storage: ^0.0.1
+  brick_ui: ^0.0.1
+  brick_viewmodel: ^0.0.1
+  material_ui: ^1.12.0
 
   flutter:
     sdk: flutter
@@ -44,6 +32,21 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+
+workspace:
+  - packages/brick_di
+  - packages/brick_di_generator
+  - packages/brick_foundation
+  - packages/brick_http
+  - packages/brick_localization
+  - packages/brick_navigation
+  - packages/brick_repository
+  - packages/brick_storage
+  - packages/brick_storage_drift
+  - packages/brick_storage_hive
+  - packages/brick_storage_security
+  - packages/brick_ui
+  - packages/brick_viewmodel
 
 flutter:
   uses-material-design: true

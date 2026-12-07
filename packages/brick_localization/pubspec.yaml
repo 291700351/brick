@@ -1,7 +1,7 @@
 name: brick_localization
 description: Localization resources and delegates for Brick packages.
 version: 0.0.1
-publish_to: none
+resolution: workspace
 
 environment:
   sdk: ^3.13.7
@@ -13,8 +13,8 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
-  cupertino_ui: any
-  material_ui: any
+  cupertino_ui: ^1.1.7
+  material_ui: ^1.12.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

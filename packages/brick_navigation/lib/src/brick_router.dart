@@ -110,13 +110,32 @@ class BrickNoArgsRoute extends BrickRoute {
       GoRoute(path: path, name: name, builder: builder, routes: routes);
 
   /// 将当前页面栈导航到此路由。
-  void go() => BrickRouter._goNamed(name);
+  void go({Map<String, String> queryParameters = const {}, Object? extra}) =>
+      BrickRouter._goNamed(
+        name,
+        queryParameters: queryParameters,
+        extra: extra,
+      );
 
   /// 将此路由压入页面栈，并返回页面传回的结果。
-  Future<T?> push<T extends Object?>() => BrickRouter._pushNamed<T>(name);
+  Future<T?> push<T extends Object?>({
+    Map<String, String> queryParameters = const {},
+    Object? extra,
+  }) => BrickRouter._pushNamed<T>(
+    name,
+    queryParameters: queryParameters,
+    extra: extra,
+  );
 
   /// 用此路由替换当前页面。
-  void replace() => BrickRouter._replaceNamed(name);
+  void replace({
+    Map<String, String> queryParameters = const {},
+    Object? extra,
+  }) => BrickRouter._replaceNamed(
+    name,
+    queryParameters: queryParameters,
+    extra: extra,
+  );
 }
 
 /// 通过业务参数生成路径参数的类型化路由定义。
@@ -155,19 +174,40 @@ class BrickTypedRoute<TArgs> extends BrickRoute {
       GoRoute(path: path, name: name, builder: builder, routes: routes);
 
   /// 将当前页面栈导航到由 [args] 指定的路由。
-  void go(TArgs args) =>
-      BrickRouter._goNamed(name, pathParameters: pathParameters(args));
+  void go(
+    TArgs args, {
+    Map<String, String> queryParameters = const {},
+    Object? extra,
+  }) => BrickRouter._goNamed(
+    name,
+    pathParameters: pathParameters(args),
+    queryParameters: queryParameters,
+    extra: extra,
+  );
 
   /// 将由 [args] 指定的路由压入页面栈，并返回页面结果。
-  Future<TResult?> push<TResult extends Object?>(TArgs args) =>
-      BrickRouter._pushNamed<TResult>(
-        name,
-        pathParameters: pathParameters(args),
-      );
+  Future<TResult?> push<TResult extends Object?>(
+    TArgs args, {
+    Map<String, String> queryParameters = const {},
+    Object? extra,
+  }) => BrickRouter._pushNamed<TResult>(
+    name,
+    pathParameters: pathParameters(args),
+    queryParameters: queryParameters,
+    extra: extra,
+  );
 
   /// 使用由 [args] 指定的路由替换当前页面。
-  void replace(TArgs args) =>
-      BrickRouter._replaceNamed(name, pathParameters: pathParameters(args));
+  void replace(
+    TArgs args, {
+    Map<String, String> queryParameters = const {},
+    Object? extra,
+  }) => BrickRouter._replaceNamed(
+    name,
+    pathParameters: pathParameters(args),
+    queryParameters: queryParameters,
+    extra: extra,
+  );
 }
 
 /// Brick 应用的全局 GoRouter 实例和导航入口。
@@ -211,17 +251,38 @@ class BrickRouter {
   static void _goNamed(
     String name, {
     Map<String, String> pathParameters = const {},
-  }) => router.goNamed(name, pathParameters: pathParameters);
+    Map<String, String> queryParameters = const {},
+    Object? extra,
+  }) => router.goNamed(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+    extra: extra,
+  );
 
   static Future<T?> _pushNamed<T extends Object?>(
     String name, {
     Map<String, String> pathParameters = const {},
-  }) => router.pushNamed<T>(name, pathParameters: pathParameters);
+    Map<String, String> queryParameters = const {},
+    Object? extra,
+  }) => router.pushNamed<T>(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+    extra: extra,
+  );
 
   static void _replaceNamed(
     String name, {
     Map<String, String> pathParameters = const {},
-  }) => router.replaceNamed(name, pathParameters: pathParameters);
+    Map<String, String> queryParameters = const {},
+    Object? extra,
+  }) => router.replaceNamed(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+    extra: extra,
+  );
 
   /// 弹出当前页面，并可将 [result] 返回给调用方。
   static void pop<T extends Object?>([T? result]) {

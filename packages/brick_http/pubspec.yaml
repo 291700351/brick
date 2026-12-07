@@ -1,7 +1,7 @@
 name: brick_http
 description: Dio HTTP configuration helpers for Brick.
 version: 0.0.1
-publish_to: none
+resolution: workspace
 
 environment:
   sdk: ^3.13.7

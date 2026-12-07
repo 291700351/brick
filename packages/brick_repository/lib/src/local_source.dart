@@ -12,6 +12,26 @@ abstract class LocalSource {
   Future<void> close() async {}
 }
 
+/// Repository 使用的统一存储配置。
+///
+/// 业务仓库只需持有此对象，无需直接引用 Hive、Drift 或具体数据源实现。
+class RepositoryStorage {
+  /// 创建存储配置，可仅提供 KV、仅提供表或同时提供两者。
+  const RepositoryStorage({this.kvSource, this.tableSource});
+
+  /// KV 数据源的异步配置。
+  final Future<KVLocalSource?>? kvSource;
+
+  /// 表数据源的异步配置。
+  final Future<TableLocalSource<dynamic, dynamic>?>? tableSource;
+
+  /// 是否配置了 KV 数据源。
+  bool get hasKVSource => kvSource != null;
+
+  /// 是否配置了表数据源。
+  bool get hasTableSource => tableSource != null;
+}
+
 /// 键值型本地存储契约，可用于 SharedPreferences、Hive、MMKV 或内存实现。
 ///
 /// 值类型由各读写方法声明，因此同一个数据源可以保存不同类型的值。实现方
@@ -102,7 +122,6 @@ abstract class KVLocalSource extends LocalSource {
 
   /// 清除此数据源管理的全部数据。
   Future<Result<bool>> clear();
-
 }
 
 /// 表结构型本地存储契约，可用于 SQLite、Isar 等数据库实现。

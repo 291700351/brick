@@ -40,6 +40,23 @@ class HiveKVLocalSource extends KVLocalSource {
   }) : encode = encode ?? _identityEncode,
        decode = decode ?? _identityDecode;
 
+  /// 使用调用方管理的已打开 [box] 创建数据源。
+  ///
+  /// 默认不会关闭外部 box；可通过 [ownsBox] 让数据源负责关闭。
+  factory HiveKVLocalSource.fromBox(
+    Box<dynamic> box, {
+    bool ownsBox = false,
+    Object? Function(Object? value)? encode,
+    Object? Function(Object? value)? decode,
+  }) {
+    return HiveKVLocalSource._(
+      box: box,
+      ownsBox: ownsBox,
+      encode: encode,
+      decode: decode,
+    );
+  }
+
   bool _isClosed = false;
 
   /// 打开非加密 Hive box。

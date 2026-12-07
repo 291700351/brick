@@ -59,7 +59,7 @@ class RemoteOnlyFetchStrategy<T> extends FetchStrategy<T> {
         AppException.localized(-100, BrickMessage.missingRemote),
       );
     }
-    return remote.call();
+    return _callRemote(remote);
   }
 }
 
@@ -83,7 +83,7 @@ class LocalOnlyFetchStrategy<T> extends FetchStrategy<T> {
         AppException.localized(-101, BrickMessage.missingLocal),
       );
     }
-    return localSource.call();
+    return _callLocal(localSource);
   }
 }
 
@@ -107,11 +107,7 @@ class LocalFirstFetchStrategy<T> extends FetchStrategy<T> {
     final localSource = local ?? localProvider;
     Result<T>? localRes;
     if (localSource != null) {
-      try {
-        localRes = await localSource();
-      } catch (error, stackTrace) {
-        localRes = Result.failRaw(ExceptionMapper.map(error, stackTrace));
-      }
+      localRes = await _callLocal(localSource);
     }
 
     if (localRes != null && (localRes.isSuccess || localRes.isEmpty)) {
@@ -166,16 +162,28 @@ Future<Result<T>> _callRemoteAndSave<T>(
   Future<Result<T>> Function() remote,
   Future<bool> Function(T?)? localSaver,
 ) async {
-  try {
-    final remoteResult = await remote();
-    if (remoteResult.isSuccess) {
-      try {
-        await localSaver?.call(remoteResult.data);
-      } catch (_) {
-        // A cache write failure must not replace the successful remote result.
-      }
+  final remoteResult = await _callRemote(remote);
+  if (remoteResult.isSuccess) {
+    try {
+      await localSaver?.call(remoteResult.data);
+    } catch (_) {
+      // A cache write failure must not replace the successful remote result.
     }
-    return remoteResult;
+  }
+  return remoteResult;
+}
+
+Future<Result<T>> _callRemote<T>(Future<Result<T>> Function() remote) async {
+  try {
+    return await remote();
+  } catch (error, stackTrace) {
+    return Result.failRaw(ExceptionMapper.map(error, stackTrace));
+  }
+}
+
+Future<Result<T>> _callLocal<T>(Future<Result<T>> Function() local) async {
+  try {
+    return await local();
   } catch (error, stackTrace) {
     return Result.failRaw(ExceptionMapper.map(error, stackTrace));
   }
@@ -195,18 +203,15 @@ class RemoteFirstFetchStrategy<T> extends FetchStrategy<T> {
     Future<Result<T>> Function()? localProvider,
     String? cacheKey,
   }) async {
-    final remoteRes = await remote?.call();
+    final remoteRes = remote == null
+        ? null
+        : await _callRemoteAndSave(remote, localSaver);
     if (remoteRes != null && remoteRes.isSuccess) {
-      try {
-        await localSaver?.call(remoteRes.data);
-      } catch (_) {
-        // 缓存失败不影响当前结果返回
-      }
       return remoteRes;
     }
 
     final localSource = local ?? localProvider;
-    final localRes = await localSource?.call();
+    final localRes = localSource == null ? null : await _callLocal(localSource);
     if (localRes != null && localRes.isSuccess) {
       return localRes;
     }

@@ -67,6 +67,30 @@ class HttpBuilder {
     return this;
   }
 
+  /// 删除指定默认请求头。
+  HttpBuilder removeHeader(String key) {
+    _headers.remove(key);
+    return this;
+  }
+
+  /// 清空所有默认请求头。
+  HttpBuilder clearHeaders() {
+    _headers.clear();
+    return this;
+  }
+
+  /// 移除指定拦截器实例。
+  HttpBuilder removeInterceptor(Interceptor interceptor) {
+    _interceptors.remove(interceptor);
+    return this;
+  }
+
+  /// 清空所有拦截器。
+  HttpBuilder clearInterceptors() {
+    _interceptors.clear();
+    return this;
+  }
+
   /// 按添加顺序注册 Dio 拦截器。
   HttpBuilder addInterceptor(Interceptor interceptor) {
     _interceptors.add(interceptor);
@@ -152,7 +176,10 @@ class HttpBuilder {
     );
     final dio = Dio(options);
 
-    dio.httpClientAdapter =createDioAdapter(ignoreSsl: _ignoreSsl, proxy: _proxy);
+    dio.httpClientAdapter = createDioAdapter(
+      ignoreSsl: _ignoreSsl,
+      proxy: _proxy,
+    );
 
     dio.interceptors.addAll(_interceptors);
     return dio;

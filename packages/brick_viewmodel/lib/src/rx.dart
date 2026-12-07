@@ -23,6 +23,7 @@ class Rx<T> extends ValueNotifier<T> {
     super.value = newValue;
   }
 
+  /// 通知监听者；传入值时同时更新当前值。
   void refresh([T? newValue]) {
     if (newValue != null) {
       super.value = newValue;
@@ -31,7 +32,6 @@ class Rx<T> extends ValueNotifier<T> {
       notifyListeners();
     }
   }
-
 }
 
 /// 创建指定初始值的 [Rx] 响应式对象。
@@ -47,22 +47,44 @@ class RxList<T> extends Rx<List<T>> {
     value = List<T>.unmodifiable([...value, item]);
   }
 
+  /// 在末尾批量追加元素。
+  void addAll(Iterable<T> items) {
+    final additions = items.toList(growable: false);
+    if (additions.isEmpty) return;
+    value = List<T>.unmodifiable([...value, ...additions]);
+  }
+
+  /// 在指定位置插入元素。
+  void insert(int index, T item) {
+    if (index < 0 || index > value.length) return;
+    final next = List<T>.from(value)..insert(index, item);
+    value = List<T>.unmodifiable(next);
+  }
+
+  /// 移除满足条件的所有元素。
+  void removeWhere(bool Function(T item) test) {
+    final next = value.where((item) => !test(item)).toList(growable: false);
+    if (next.length == value.length) return;
+    value = List<T>.unmodifiable(next);
+  }
+
   /// 移除列表中第一个与 [item] 相等的元素。
   void remove(T item) {
-    final next = List<T>.from(value)
-      ..remove(item);
+    final next = List<T>.from(value);
+    if (!next.remove(item)) return;
     value = List<T>.unmodifiable(next);
   }
 
   /// 移除指定索引处的元素。
   void removeAt(int index) {
-    final next = List<T>.from(value)
-      ..removeAt(index);
+    if (index < 0 || index >= value.length) return;
+    final next = List<T>.from(value)..removeAt(index);
     value = List<T>.unmodifiable(next);
   }
 
   /// 清空列表。
   void clear() {
+    if (value.isEmpty) return;
     value = List<T>.unmodifiable(List<T>.empty(growable: true));
   }
 }
