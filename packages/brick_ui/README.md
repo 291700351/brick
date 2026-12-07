@@ -34,6 +34,24 @@ class ProfilePage extends SimpleStatePage<ProfileViewModel> {
 
 可覆盖 `onBuildAppBar`、`onBuildScaffold`、`onBuildLoading`、`onBuildEmpty` 和 `onBuildError` 自定义页面结构与状态控件。页面自定义状态优先于全局默认控件。
 
+按钮中的异步点击方法可使用 `context.runAsync`，避免等待后直接使用已卸载的 `BuildContext`：
+
+```dart
+ElevatedButton(
+  onPressed: () => context.runAsync(
+    () => vm.submit(),
+    onSuccess: (context, value) {
+      Navigator.of(context).pop();
+    },
+    onError: (context, error, stackTrace) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
+    },
+  ),
+)
+```
+
 ## 全局默认状态控件
 
 `DefaultStateWidgets.configure` 可配置全局加载、空数据及错误控件。`Brick.initialize` 也提供对应的构建器参数。错误构建器可收到当前页面的 ViewModel，并绑定 `vm.onRetry`；ViewModel 子类需自行实现重试逻辑。

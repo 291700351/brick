@@ -59,6 +59,10 @@ class HiveKVLocalSource extends KVLocalSource {
 
   bool _isClosed = false;
 
+  void _ensureOpen() {
+    if (_isClosed) throw StateError('HiveKVLocalSource is closed.');
+  }
+
   /// 打开非加密 Hive box。
   ///
   /// 调用前需先执行 [BrickHive.initialize]。可通过 [path] 指定 box 文件目录，
@@ -114,14 +118,15 @@ class HiveKVLocalSource extends KVLocalSource {
   @override
   Future<void> close() async {
     if (!ownsBox || _isClosed) return;
+    _isClosed = true;
     if (Hive.isBoxOpen(box.name)) {
       await box.close();
     }
-    _isClosed = true;
   }
 
   @override
   Future<Result<T?>> get<T>(String key) async {
+    _ensureOpen();
     try {
       final value = box.get(key);
       final decodedValue = value == null ? null : decode(value);
@@ -138,6 +143,7 @@ class HiveKVLocalSource extends KVLocalSource {
 
   @override
   Future<Result<bool>> containsKey(String key) async {
+    _ensureOpen();
     try {
       return Result.successValue(box.containsKey(key));
     } catch (error, stackTrace) {
@@ -147,6 +153,7 @@ class HiveKVLocalSource extends KVLocalSource {
 
   @override
   Future<Result<Map<String, T?>>> getAll<T>(Iterable<String> keys) async {
+    _ensureOpen();
     try {
       final values = <String, T?>{};
       for (final key in keys) {
@@ -167,6 +174,7 @@ class HiveKVLocalSource extends KVLocalSource {
 
   @override
   Future<Result<bool>> save<T>(String key, T data) async {
+    _ensureOpen();
     try {
       await box.put(key, encode(data));
       return Result.successValue(true);
@@ -177,6 +185,7 @@ class HiveKVLocalSource extends KVLocalSource {
 
   @override
   Future<Result<bool>> saveAll<T>(Map<String, T> values) async {
+    _ensureOpen();
     try {
       await box.putAll(
         values.map((key, value) => MapEntry(key, encode(value))),
@@ -189,6 +198,7 @@ class HiveKVLocalSource extends KVLocalSource {
 
   @override
   Future<Result<bool>> delete(String key) async {
+    _ensureOpen();
     try {
       await box.delete(key);
       return Result.successValue(true);
@@ -199,6 +209,7 @@ class HiveKVLocalSource extends KVLocalSource {
 
   @override
   Future<Result<int?>> getTs(String tsKey) async {
+    _ensureOpen();
     try {
       final value = box.get(tsKey);
       if (value == null) return Result.successValue(null);
@@ -213,6 +224,7 @@ class HiveKVLocalSource extends KVLocalSource {
 
   @override
   Future<Result<bool>> setTs(String tsKey, int timestampMs) async {
+    _ensureOpen();
     try {
       await box.put(tsKey, timestampMs);
       return Result.successValue(true);
@@ -223,6 +235,7 @@ class HiveKVLocalSource extends KVLocalSource {
 
   @override
   Future<Result<bool>> deleteTs(String tsKey) async {
+    _ensureOpen();
     try {
       await box.delete(tsKey);
       return Result.successValue(true);
@@ -233,6 +246,7 @@ class HiveKVLocalSource extends KVLocalSource {
 
   @override
   Future<Result<bool>> deleteWithTs(String key) async {
+    _ensureOpen();
     try {
       await box.deleteAll([key, '$key::ts']);
       return Result.successValue(true);
@@ -243,6 +257,7 @@ class HiveKVLocalSource extends KVLocalSource {
 
   @override
   Future<Result<bool>> clear() async {
+    _ensureOpen();
     try {
       await box.clear();
       return Result.successValue(true);

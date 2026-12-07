@@ -54,4 +54,23 @@ void main() {
 
     expect(result.isFailed, isTrue);
   });
+
+  test('repository close is idempotent', () async {
+    final repository = Repository();
+
+    await repository.close();
+    await repository.close();
+
+    expect(repository.isClosed, isTrue);
+  });
+
+  test('repository rejects operations after close', () async {
+    final repository = Repository();
+    await repository.close();
+
+    await expectLater(
+      repository.tableFindAll<String>(),
+      throwsA(isA<StateError>()),
+    );
+  });
 }

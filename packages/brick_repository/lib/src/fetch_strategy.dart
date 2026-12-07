@@ -4,7 +4,7 @@ import 'package:brick_foundation/brick_foundation.dart';
 
 import 'data_strategy.dart';
 
-final Map<String, Future<Result<Object?>>> _inFlightRequests = {};
+final Map<String, Future<Result<dynamic>>> _inFlightRequests = {};
 
 /// 可组合的数据获取策略接口。
 ///
@@ -143,11 +143,15 @@ Future<Result<T>> _runRemote<T>(
   final requestKey = '${T.toString()}::$cacheKey';
   final existing = _inFlightRequests[requestKey];
   if (existing != null) {
-    return await existing as Result<T>;
+    final result = await existing;
+    if (result is Result<T>) return result;
+    return Result.failRaw(
+      AppException.localized(-1, BrickMessage.operationFailed),
+    );
   }
 
   final request = _callRemoteAndSave(remote, localSaver);
-  final sharedRequest = request.then<Result<Object?>>((result) => result);
+  final sharedRequest = request.then<Result<dynamic>>((result) => result);
   _inFlightRequests[requestKey] = sharedRequest;
   try {
     return await request;

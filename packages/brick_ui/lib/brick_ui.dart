@@ -2,6 +2,7 @@
 library;
 
 export 'src/default_state_widgets.dart';
+export 'src/async_context.dart';
 export 'src/simple_state_page.dart';
 export 'src/state_page.dart';
 export 'src/state_page_state.dart';

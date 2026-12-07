@@ -78,7 +78,9 @@ class Result<T> {
   /// 失败时执行 [callback]，并返回当前结果。
   Result<T> onFail(void Function(AppException err) callback) {
     final failure = error;
-    if (isFailed && failure != null) callback(failure);
+    if (isFailed) {
+      callback(failure ?? const AppException(-1, 'Result failed.'));
+    }
     return this;
   }
 
@@ -90,7 +92,11 @@ class Result<T> {
 
   /// 成功时转换数据；失败或空数据保留原状态。
   Result<R> map<R>(R? Function(T? data) callback) {
-    if (isFailed) return Result.failRaw<R>(error!);
+    if (isFailed) {
+      return Result.failRaw<R>(
+        error ?? const AppException(-1, 'Result failed.'),
+      );
+    }
     if (isEmpty) return Result.empty<R>(data: callback(data), error: error);
     if (isLoading) return Result.loading<R>();
     return Result.successValue<R>(callback(data));
@@ -105,7 +111,9 @@ class Result<T> {
   }) {
     if (isLoading) return onLoading();
     if (isEmpty) return onEmpty(data, error);
-    if (isFailed) return onFailure(error!);
+    if (isFailed) {
+      return onFailure(error ?? const AppException(-1, 'Result failed.'));
+    }
     return onSuccess(data);
   }
 
