@@ -1,4 +1,5 @@
 name: brick_storage
+publish_to: none
 description: Local storage and repository utilities for Flutter Brick.
 version: 0.0.1
 resolution: workspace
@@ -11,10 +12,14 @@ environment:
   flutter: ">=3.24.0"
 
 dependencies:
-  brick_repository: ^0.0.1
-  brick_storage_drift: ^0.0.1
-  brick_storage_hive: ^0.0.1
-  brick_storage_security: ^0.0.1
+  brick_repository:
+    path: ../brick_repository
+  brick_storage_drift:
+    path: ../brick_storage_drift
+  brick_storage_hive:
+    path: ../brick_storage_hive
+  brick_storage_security:
+    path: ../brick_storage_security
   flutter:
     sdk: flutter
 

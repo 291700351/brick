@@ -16,15 +16,18 @@ Flutter Brick 是一组可组合的 Flutter 基础功能套件，提供 ViewMode
 
 ## 安装与初始化
 
-如需全部功能，可在本地依赖根 package：
+如需全部功能，可通过 Git 引用根 package：
 
 ```yaml
 dependencies:
   brick:
-    path: ../brick
+    git:
+      url: https://github.com/291700351/brick.git
+      # 可选：固定到具体分支、tag 或 commit
+      # ref: main
 ```
 
-应用也可只引用单独的功能 package。仓库使用 Dart workspace 统一解析依赖；发布子 package 时使用同一版本范围的 hosted 依赖约束。
+根 package 使用仓库内相对路径依赖其子 package，因此无需将 Brick 的各子 package 发布到 pub.dev。应用也可只引用仓库中的单独功能 package。
 
 在应用入口初始化全局 HTTP 客户端和默认状态组件：
 

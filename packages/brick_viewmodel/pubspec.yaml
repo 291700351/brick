@@ -1,4 +1,5 @@
 name: brick_viewmodel
+publish_to: none
 description: ViewModel lifecycle, task handling, and reactive widgets for Brick.
 version: 0.0.1
 resolution: workspace
@@ -8,7 +9,8 @@ environment:
   flutter: ">=3.24.0"
 
 dependencies:
-  brick_foundation: ^0.0.1
+  brick_foundation:
+    path: ../brick_foundation
   flutter:
     sdk: flutter
 

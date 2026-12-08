@@ -1,4 +1,5 @@
 name: brick_localization
+publish_to: none
 description: Localization resources and delegates for Brick packages.
 version: 0.0.1
 resolution: workspace

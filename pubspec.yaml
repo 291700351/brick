@@ -1,4 +1,5 @@
 name: brick
+publish_to: none
 description: >
   Flutter Brick is a lightweight scaffold kit.
   Built-in multi-state page, ViewModel, Rx reactive, unified Result & exception mapper,
@@ -15,13 +16,20 @@ environment:
   flutter: ">=3.24.0"
 
 dependencies:
-  brick_di: ^0.0.1
-  brick_foundation: ^0.0.1
-  brick_http: ^0.0.1
-  brick_navigation: ^0.0.1
-  brick_storage: ^0.0.1
-  brick_ui: ^0.0.1
-  brick_viewmodel: ^0.0.1
+  brick_di:
+    path: packages/brick_di
+  brick_foundation:
+    path: packages/brick_foundation
+  brick_http:
+    path: packages/brick_http
+  brick_navigation:
+    path: packages/brick_navigation
+  brick_storage:
+    path: packages/brick_storage
+  brick_ui:
+    path: packages/brick_ui
+  brick_viewmodel:
+    path: packages/brick_viewmodel
   material_ui: ^1.12.0
 
   flutter:

@@ -1,4 +1,5 @@
 name: brick_navigation
+publish_to: none
 description: Typed GoRouter navigation helpers for Brick applications.
 version: 0.0.1
 resolution: workspace

@@ -1,4 +1,5 @@
 name: brick_storage_security
+publish_to: none
 description: Passphrase providers and key derivation for Brick storage adapters.
 version: 0.0.1
 resolution: workspace

@@ -1,4 +1,5 @@
 name: brick_http
+publish_to: none
 description: Dio HTTP configuration helpers for Brick.
 version: 0.0.1
 resolution: workspace
